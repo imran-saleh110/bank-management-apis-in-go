@@ -8,8 +8,8 @@ import (
 
 
 func WriteJSON(w http.ResponseWriter, status int, v any) error {
-	w.WriteHeader(status)
 	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
 
 	return json.NewEncoder(w).Encode(v)
 }
@@ -34,19 +34,33 @@ type APIServer struct {
 }
 
 
-func (s *APIServer) handleAccount(w http.ResponseWriter, r *http.Request) error {
-	WriteJSON(w, http.StatusOK, "Hello, Sailor")
+func (s *APIServer) handleListAccount(w http.ResponseWriter, r *http.Request) error {
+	WriteJSON(w, http.StatusOK, "Getting all accounts...")
 	return nil
 }
 
 func (s *APIServer) handleGetAccount(w http.ResponseWriter, r *http.Request) error {
-	WriteJSON(w, http.StatusOK, "Getting account...")
-	return nil
+	//
+	// AccountID := r.PathValue("AccountId")
+	// check if the account exists in database and return it
+	//
+	return WriteJSON(w, http.StatusOK, "No Database yet")
 }
 
 func (s *APIServer) handleCreateAccount(w http.ResponseWriter, r *http.Request) error {
-	WriteJSON(w, http.StatusOK, "Creating account...")
-	return nil
+	userName := &CreateAccount{}
+	err := json.NewDecoder(r.Body).Decode(userName)
+
+	if err != nil {
+		return WriteJSON(w, http.StatusBadRequest, err)
+	}
+
+	if userName.FirstName == "" || userName.LastName == "" {
+		return WriteJSON(w, http.StatusBadRequest, "Enter your fullname.")
+	}
+
+	account := NewAccount(userName.FirstName, userName.LastName)
+	return WriteJSON(w, http.StatusOK, account)
 }
 
 func (s *APIServer) handleDeleteAccount(w http.ResponseWriter, r *http.Request) error {
@@ -62,11 +76,11 @@ func main() {
 
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("GET /accounts/", makeHTTPHandleFunc(srv.handleAccount))
+	mux.HandleFunc("GET /accounts/", makeHTTPHandleFunc(srv.handleListAccount))
+	mux.HandleFunc("POST /accounts/", makeHTTPHandleFunc(srv.handleCreateAccount))
 	mux.HandleFunc("GET /accounts/{AccountId}", makeHTTPHandleFunc(srv.handleGetAccount))
-	mux.HandleFunc("POST /accounts/{AccountId}", makeHTTPHandleFunc(srv.handleCreateAccount))
 	mux.HandleFunc("DELETE /accounts/{AccountId}", makeHTTPHandleFunc(srv.handleDeleteAccount))
 
-	log.Println("Server is starting...")
+	log.Println("Server is running on port", srv.listenAddr)
 	http.ListenAndServe(srv.listenAddr, mux)
 }
