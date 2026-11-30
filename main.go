@@ -31,6 +31,7 @@ func makeHTTPHandleFunc(f APIFunc) http.HandlerFunc {
 
 type APIServer struct {
 	listenAddr string
+	store 		 Storage
 }
 
 
