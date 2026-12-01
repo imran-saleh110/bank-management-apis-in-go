@@ -2,7 +2,6 @@ package main
 
 import "errors"
 
-
 type Storage interface {
 	CreateAccount(*Account) error
 	DeleteAccount(int64) error

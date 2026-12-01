@@ -13,10 +13,6 @@ type Account struct {
 	Balance   int64  `json:"balance"`
 }
 
-type AccountIDReciever struct {
-	ID int64 `json:"id"`
-}
-
 type AccountNameReciever struct {
 	FirstName string `json:"firstname"`
 	LastName  string `json:"lastname"`
