@@ -1,13 +1,5 @@
 package main
 
-import (
-	"context"
-	"database/sql"
-	"log"
-	"os"
-
-	"github.com/jackc/pgx/v5"
-)
 
 type Storage interface {
 	CreateAccount(*Account) error
@@ -16,20 +8,35 @@ type Storage interface {
 	GetAccountByID(int) (*Account, error)
 }
 
-type PostgresStore struct {
-	db *sql.DB
+type MemoryStore struct {
+	db		map[string]*Account
 }
 
-func NewPostgresStore() (*PostgresStore, error) {
 
-}
+func NewMemoryStore() *MemoryStore {
+	m := make(map[string]*Account)
 
-func ConnectPostgresStore(pgdb *PostgresStore) {
-	conn, err := pgx.Connect(context.Background(), os.Getenv("DATABASE_URL"))
-	if err != nil {
-		log.Println(os.Stderr, "unable to connect to database: %v\n", err)
-		os.Exit(1)
+	return &MemoryStore{
+		db: m,
 	}
+}
 
-	defer conn.Close(context.Background())
+
+func (ms *MemoryStore) CreateAccount(a *Account) error {
+	return nil
+}
+
+
+func (ms *MemoryStore) DeleteAccount(id int) error {
+	return nil
+}
+
+
+func (ms *MemoryStore) UpdateAccount(a *Account) error {
+	return nil
+}
+
+
+func (ms *MemoryStore) GetAccountByID(id int) (*Account, error) {
+	return nil, nil
 }

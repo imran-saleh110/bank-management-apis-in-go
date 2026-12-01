@@ -71,8 +71,11 @@ func (s *APIServer) handleDeleteAccount(w http.ResponseWriter, r *http.Request) 
 
 
 func main() {
+	db := NewMemoryStore()
+
 	srv := &APIServer {
 		listenAddr: ":8080",
+		store:			db,
 	}
 
 	mux := http.NewServeMux()
