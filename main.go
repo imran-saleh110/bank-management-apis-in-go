@@ -29,7 +29,7 @@ func makeHTTPHandleFunc(f APIFunc) http.HandlerFunc {
 }
 
 func main() {
-	db := NewMemoryStore()
+	db := NewPostgresStore()
 
 	srv := &APIServer {
 		listenAddr: ":8080",
