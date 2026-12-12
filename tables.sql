@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS accounts {
+  id SERIAL PRIMARY KEY,
+  firstname TEXT NOT NULL,
+  lastname TEXT NOT NULL,
+  number TEXT UNIQUE NOT NULL,
+  balance INTEGER
+}

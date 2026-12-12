@@ -3,7 +3,7 @@ package main
 import (
 	"log"
 	"context"
-	"errors"
+	_"errors"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -40,8 +40,11 @@ func NewPostgresStore() *PostgresStore {
 	}
 }
 
+
 func (pg *PostgresStore) CreateAccount(a *Account) error {
-	return nil
+	_, err := pg.db.Exec(context.Background(), "INSERT INTO accounts (firstname, lastname, number, balance) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING", a.FirstName, a.LastName, a.Number, a.Balance)
+
+	return err
 }
 
 func (pg *PostgresStore) DeleteAccount(id int64) error {
@@ -54,60 +57,4 @@ func (pg *PostgresStore) UpdateAccount(a *Account) error {
 
 func (pg *PostgresStore) GetAccountByID(id int64) (*Account, error) {
 	return nil, nil
-}
-
-
-// TODO: To be depricated after replacing them with PostgresStore
-type MemoryStore struct {
-	db		map[int64]*Account
-}
-
-
-func NewMemoryStore() *MemoryStore {
-	m := make(map[int64]*Account)
-
-	return &MemoryStore{
-		db: m,
-	}
-}
-
-
-func (ms *MemoryStore) CreateAccount(a *Account) error {
-	ms.db[a.ID] = a
-
-	//
-	// For now this stays nil, later performing operations on db may fail.
-	// We will need it then.
-	//
-	return nil
-}
-
-
-func (ms *MemoryStore) DeleteAccount(id int64) error {
-	delete(ms.db, id)
-	
-	//
-	// For now this stays nil, later performing operations on db may fail.
-	// We will need it then.
-	//
-	return nil
-}
-
-
-func (ms *MemoryStore) UpdateAccount(a *Account) error {
-	if ms.db[a.ID] == nil {
-		return errors.New("No Such Account Exists in the db")
-	}
-
-	ms.db[a.ID] = a
-	return nil
-}
-
-
-func (ms *MemoryStore) GetAccountByID(id int64) (*Account, error) {
-	if ms.db[id] == nil {
-		return nil, errors.New("Account with that ID Does Not Exist")
-	}
-
-	return ms.db[id], nil
 }
