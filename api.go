@@ -44,7 +44,11 @@ func (s *APIServer) handleCreateAccount(w http.ResponseWriter, r *http.Request) 
 	}
 
 	account := NewAccount(userName.FirstName, userName.LastName)
-	s.store.CreateAccount(account)
+	err = s.store.CreateAccount(account)
+
+	if err != nil {
+		return WriteJSON(w, http.StatusBadRequest, err)
+	}
 
 	return WriteJSON(w, http.StatusOK, account)
 }

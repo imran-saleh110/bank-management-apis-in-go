@@ -1,11 +1,11 @@
 package main
 
 import (
-	"log"
 	"context"
-	_"errors"
+	_ "errors"
+	"log"
 
-	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type Storage interface {
@@ -16,19 +16,18 @@ type Storage interface {
 }
 
 type PostgresStore struct {
-	db *pgx.Conn
+	db *pgxpool.Pool
 }
 
 func NewPostgresStore() *PostgresStore {
 	connstr := "postgresql://imran:postgres@localhost:5432/gobank"
-	conn, err := pgx.Connect(context.Background(), connstr)  // TODO: Replace connstr with os.Getenv("DATABASE_URL") later
+	pool, err := pgxpool.New(context.Background(), connstr)  // TODO: Replace connstr with os.Getenv("DATABASE_URL") later
 	if err != nil {
 		log.Fatal("Unable to create connection to database: ", err)
 	}
-	defer conn.Close(context.Background())
 
 	// Verify that the database is reachable
-	err = conn.Ping(context.Background())
+	err = pool.Ping(context.Background())
 	if err != nil {
 		log.Fatal("Unable to connect to database: ", err)
 	}
@@ -36,13 +35,13 @@ func NewPostgresStore() *PostgresStore {
 	log.Println("Connected to PostgreSql!")
 
 	return &PostgresStore{
-		db: conn,
+		db: pool,
 	}
 }
 
 
 func (pg *PostgresStore) CreateAccount(a *Account) error {
-	_, err := pg.db.Exec(context.Background(), "INSERT INTO accounts (firstname, lastname, number, balance) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING", a.FirstName, a.LastName, a.Number, a.Balance)
+	_, err := pg.db.Exec(context.Background(), "INSERT INTO accounts (firstname, lastname, number, balance) VALUES ($1, $2, $3, $4)", a.FirstName, a.LastName, a.Number, a.Balance)
 
 	return err
 }
