@@ -47,13 +47,32 @@ func (pg *PostgresStore) CreateAccount(a *Account) error {
 }
 
 func (pg *PostgresStore) DeleteAccount(id int64) error {
-	return nil
+	_, err := pg.db.Exec(context.Background(), "DELETE FROM accounts WHERE id=$1", id)
+	return err
 }
 
 func (pg *PostgresStore) UpdateAccount(a *Account) error {
-	return nil
+	_, err := pg.db.Exec(context.Background(), "UPDATE accounts SET firstname=$1, lastname=$2, number=$3, balance=$4 WHERE id=$5", a.FirstName, a.LastName, a.Number, a.Balance, a.ID)
+
+	return err
 }
 
 func (pg *PostgresStore) GetAccountByID(id int64) (*Account, error) {
-	return nil, nil
+	account := NewAccount("", "")
+
+	query := `
+        SELECT id, firstname, lastname, number, balance
+        FROM accounts
+        WHERE id = $1
+    `
+
+	err := pg.db.QueryRow(context.Background(), query, id).Scan(
+        &account.ID,
+        &account.FirstName,
+        &account.LastName,
+        &account.Number,
+        &account.Balance,
+	)
+
+	return account, err
 }
