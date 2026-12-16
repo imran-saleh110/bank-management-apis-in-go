@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+
+	"github.com/joho/godotenv"
 )
 
 
@@ -29,6 +31,12 @@ func makeHTTPHandleFunc(f APIFunc) http.HandlerFunc {
 }
 
 func main() {
+	err := godotenv.Load()
+
+	if err != nil {
+		log.Fatal("Error loading .env")
+	}
+
 	db := NewPostgresStore()
 	defer db.db.Close()
 

@@ -2,7 +2,7 @@ package main
 
 import (
 	"context"
-	_ "errors"
+	"os"
 	"log"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -20,8 +20,7 @@ type PostgresStore struct {
 }
 
 func NewPostgresStore() *PostgresStore {
-	connstr := "postgresql://imran:postgres@localhost:5432/gobank"
-	pool, err := pgxpool.New(context.Background(), connstr)  // TODO: Replace connstr with os.Getenv("DATABASE_URL") later
+	pool, err := pgxpool.New(context.Background(), os.Getenv("DATABASE_URL"))
 	if err != nil {
 		log.Fatal("Unable to create connection to database: ", err)
 	}
