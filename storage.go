@@ -40,19 +40,23 @@ func NewPostgresStore() *PostgresStore {
 
 
 func (pg *PostgresStore) CreateAccount(a *Account) error {
-	_, err := pg.db.Exec(context.Background(), "INSERT INTO accounts (firstname, lastname, number, balance) VALUES ($1, $2, $3, $4)", a.FirstName, a.LastName, a.Number, a.Balance)
+	query := `INSERT INTO accounts (firstname, lastname, number, balance) VALUES ($1, $2, $3, $4)`
 
+	_, err := pg.db.Exec(context.Background(), query, a.FirstName, a.LastName, a.Number, a.Balance)
 	return err
 }
 
 func (pg *PostgresStore) DeleteAccount(id int64) error {
-	_, err := pg.db.Exec(context.Background(), "DELETE FROM accounts WHERE id=$1", id)
+	query := `DELETE FROM accounts WHERE id=$1`
+
+	_, err := pg.db.Exec(context.Background(), query, id)
 	return err
 }
 
 func (pg *PostgresStore) UpdateAccount(a *Account) error {
-	_, err := pg.db.Exec(context.Background(), "UPDATE accounts SET firstname=$1, lastname=$2, number=$3, balance=$4 WHERE id=$5", a.FirstName, a.LastName, a.Number, a.Balance, a.ID)
+	query := `UPDATE accounts SET firstname=$1, lastname=$2, number=$3, balance=$4 WHERE id=$5`
 
+	_, err := pg.db.Exec(context.Background(), query, a.FirstName, a.LastName, a.Number, a.Balance, a.ID)
 	return err
 }
 
