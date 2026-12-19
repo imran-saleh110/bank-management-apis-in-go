@@ -12,6 +12,7 @@ type Storage interface {
 	CreateAccount(*Account) error
 	DeleteAccount(int64) error
 	UpdateAccount(*Account) error
+	GetAccount() ([]*Account, error)
 	GetAccountByID(int64) (*Account, error)
 }
 
@@ -38,6 +39,23 @@ func NewPostgresStore() *PostgresStore {
 	}
 }
 
+func (pg *PostgresStore) GetAccount() ([]*Account, error) {
+	rows, err := pg.db.Query(context.Background(), "SELECT * from accounts")
+
+	accounts := []*Account{}
+	for rows.Next() {
+		account := NewAccount("", "")
+		err := rows.Scan(&account.ID, &account.FirstName, &account.LastName, &account.Number, &account.Balance)
+
+		if err != nil {
+			return nil, err
+		}
+
+		accounts = append(accounts, account)
+	}
+
+	return accounts, err
+}
 
 func (pg *PostgresStore) CreateAccount(a *Account) error {
 	query := `INSERT INTO accounts (firstname, lastname, number, balance) VALUES ($1, $2, $3, $4)`

@@ -2,7 +2,6 @@ package main
 
 import (
 	"math/rand/v2"
-	"uuid"
 )
 
 type Account struct {
@@ -23,6 +22,5 @@ func NewAccount(firstName, lastName string) *Account {
 		ID:        int64(rand.IntN(100000)),
 		FirstName: firstName,
 		LastName:  lastName,
-		Number:    uuid.Max().String(),
 	}
 }

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"strconv"
+	"uuid"
 )
 
 type APIServer struct {
@@ -12,8 +13,13 @@ type APIServer struct {
 }
 
 func (s *APIServer) handleListAccount(w http.ResponseWriter, r *http.Request) error {
-	WriteJSON(w, http.StatusOK, "Getting all accounts...")
-	return nil
+	accounts, err := s.store.GetAccount()
+	if err != nil {
+		WriteJSON(w, http.StatusConflict, err)
+	}
+
+	WriteJSON(w, http.StatusOK, accounts)
+	return err
 }
 
 func (s *APIServer) handleGetAccount(w http.ResponseWriter, r *http.Request) error {
@@ -44,6 +50,8 @@ func (s *APIServer) handleCreateAccount(w http.ResponseWriter, r *http.Request) 
 	}
 
 	account := NewAccount(userName.FirstName, userName.LastName)
+	account.Number = uuid.New().String()
+
 	err = s.store.CreateAccount(account)
 
 	if err != nil {
